@@ -1,0 +1,27 @@
+{
+    "name": "JuiceCalc Pro - Formulador de Jugo",
+    "short_name": "JuiceCalc",
+    "description": "Calculadora de formulación de jugo de uva con balance de grados Brix",
+    "start_url": "/index.html",
+    "display": "standalone",
+    "background_color": "#0d0d14",
+    "theme_color": "#1a1a2e",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "categories": ["utilities", "productivity"],
+    "lang": "es",
+    "dir": "ltr"
+}

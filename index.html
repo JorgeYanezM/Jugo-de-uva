@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>JuiceCalc Pro - Formulador de Jugo</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0d0d14;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #252542;
+            --accent-grape: #7c3aed;
+            --accent-grape-light: #a78bfa;
+            --accent-gold: #fbbf24;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-subtle: rgba(148, 163, 184, 0.1);
+            --border-active: rgba(124, 58, 237, 0.5);
+            --shadow-glow: 0 0 40px rgba(124, 58, 237, 0.15);
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: 
+                radial-gradient(ellipse at 20% 0%, rgba(124, 58, 237, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+                var(--bg-primary);
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 24px 0 32px;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-grape), transparent);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-grape) 0%, #5b21b6 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-grape-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Input Cards */
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-grape), var(--accent-grape-light));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:focus-within::before {
+            opacity: 1;
+        }
+
+        .card:focus-within {
+            border-color: var(--border-active);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-icon.grape {
+            background: rgba(124, 58, 237, 0.15);
+        }
+
+        .card-icon.concentrate {
+            background: rgba(251, 191, 36, 0.15);
+        }
+
+        .card-icon.target {
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .input-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 14px;
+            padding-right: 50px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            -webkit-appearance: none;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-grape);
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* Calculate Button */
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--accent-grape) 0%, #5b21b6 100%);
+            border: none;
+            border-radius: 14px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.3);
+            margin-bottom: 24px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(124, 58, 237, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+            animation: slideUp 0.4s ease;
+        }
+
+        .results-section.visible {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .results-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .result-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 12px;
+        }
+
+        .result-card.primary {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(91, 33, 182, 0.05) 100%);
+            border-color: rgba(124, 58, 237, 0.3);
+        }
+
+        .result-card.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 32px;
+            font-weight: 700;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .result-value.grape {
+            color: var(--accent-grape-light);
+        }
+
+        .result-value.emerald {
+            color: var(--accent-emerald);
+        }
+
+        .result-unit {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        /* Formula Card */
+        .formula-card {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .formula-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .formula-content {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-primary);
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .formula-content .highlight {
+            color: var(--accent-grape-light);
+        }
+
+        .formula-content .value {
+            color: var(--accent-gold);
+        }
+
+        .formula-content .result {
+            color: var(--accent-emerald);
+        }
+
+        /* Summary Table */
+        .summary-table {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+
+        .summary-header {
+            padding: 16px 20px;
+            background: var(--bg-tertiary);
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-row.total {
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .summary-dot.grape { background: var(--accent-grape); }
+        .summary-dot.gold { background: var(--accent-gold); }
+        .summary-dot.blue { background: #3b82f6; }
+        .summary-dot.emerald { background: var(--accent-emerald); }
+
+        .summary-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .summary-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 14px;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn.secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--bg-secondary);
+            border-color: var(--accent-grape);
+        }
+
+        .action-btn.primary {
+            background: var(--accent-emerald);
+            border: none;
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: #059669;
+        }
+
+        /* History Section */
+        .history-section {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .history-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-count {
+            background: var(--bg-tertiary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .history-btn {
+            padding: 8px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .history-btn:hover {
+            border-color: var(--accent-grape);
+            color: var(--text-primary);
+        }
+
+        .history-btn.danger:hover {
+            border-color: var(--accent-rose);
+            color: var(--accent-rose);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .history-item:hover {
+            border-color: var(--border-active);
+        }
+
+        .history-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-date {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .history-data {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .history-data span {
+            margin-right: 12px;
+        }
+
+        .history-result {
+            text-align: right;
+        }
+
+        .history-water {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-grape-light);
+        }
+
+        .history-total {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-history-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* Error State */
+        .error-message {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--accent-rose);
+        }
+
+        .error-message.visible {
+            display: flex;
+        }
+
+        /* Warning */
+        .warning-message {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--accent-gold);
+        }
+
+        .warning-message.visible {
+            display: flex;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-emerald);
+            border-radius: 12px;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-value {
+                font-size: 28px;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🍇</div>
+                <span class="logo-text">JuiceCalc</span>
+            </div>
+            <p class="subtitle">Formulador de Jugo de Uva</p>
+        </header>
+
+        <!-- Error Message -->
+        <div class="error-message" id="errorMessage">
+            <span>⚠️</span>
+            <span id="errorText"></span>
+        </div>
+
+        <!-- Input Section -->
+        <section class="input-section">
+            <!-- Grape Juice Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon grape">🍇</div>
+                    <div>
+                        <div class="card-title">Jugo de Uva</div>
+                        <div class="card-subtitle">Base del jugo</div>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label class="input-label">Volumen</label>
+                        <div class="input-wrapper">
+                            <input type="number" class="input-field" id="grapeVolume" 
+                                   placeholder="0" step="0.01" min="0" inputmode="decimal">
+                            <span class="input-unit">L</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Grados Brix</label>
+                        <div class="input-wrapper">
+                            <input type="number" class="input-field" id="grapeBrix" 
+                                   placeholder="0" step="0.1" min="0" max="100" inputmode="decimal">
+                            <span class="input-unit">°Bx</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concentrate Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon concentrate">🧪</div>
+                    <div>
+                        <div class="card-title">Concentrado</div>
+                        <div class="card-subtitle">Concentrado de jugo de uva</div>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label class="input-label">Volumen</label>
+                        <div class="input-wrapper">
+                            <input type="number" class="input-field" id="concentrateVolume" 
+                                   placeholder="0" step="0.01" min="0" inputmode="decimal">
+                            <span class="input-unit">L</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Grados Brix</label>
+                        <div class="input-wrapper">
+                            <input type="number" class="input-field" id="concentrateBrix" 
+                                   placeholder="0" step="0.1" min="0" max="100" inputmode="decimal">
+                            <span class="input-unit">°Bx</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Brix Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon target">🎯</div>
+                    <div>
+                        <div class="card-title">Objetivo</div>
+                        <div class="card-subtitle">Grados Brix deseados en el producto final</div>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group full-width">
+                        <label class="input-label">Grados Brix Objetivo</label>
+                        <div class="input-wrapper">
+                            <input type="number" class="input-field" id="targetBrix" 
+                                   placeholder="0" step="0.1" min="0" max="100" inputmode="decimal">
+                            <span class="input-unit">°Bx</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculate Button -->
+        <button class="calculate-btn" onclick="calculate()">
+            <span>⚡</span>
+            Calcular Formulación
+        </button>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection">
+            <div class="results-header">
+                <span>📊</span>
+                <span class="results-title">Resultados</span>
+            </div>
+
+            <!-- Water Volume Result -->
+            <div class="result-card primary">
+                <div class="result-label">Volumen de Agua a Agregar</div>
+                <div class="result-value grape">
+                    <span id="waterResult">0.00</span>
+                    <span class="result-unit">Litros</span>
+                </div>
+            </div>
+
+            <!-- Total Volume Result -->
+            <div class="result-card success">
+                <div class="result-label">Volumen Total Obtenido</div>
+                <div class="result-value emerald">
+                    <span id="totalResult">0.00</span>
+                    <span class="result-unit">Litros</span>
+                </div>
+            </div>
+
+            <!-- Warning for negative water -->
+            <div class="warning-message" id="warningMessage">
+                <span>⚠️</span>
+                <span id="warningText"></span>
+            </div>
+
+            <!-- Formula Used -->
+            <div class="formula-card">
+                <div class="formula-header">
+                    <span>📐</span>
+                    Fórmula Utilizada
+                </div>
+                <div class="formula-content" id="formulaContent">
+                    <!-- Will be filled by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Summary Table -->
+            <div class="summary-table">
+                <div class="summary-header">
+                    <span>📋</span>
+                    Resumen de Ingredientes
+                </div>
+                <div class="summary-row">
+                    <div class="summary-item">
+                        <div class="summary-dot grape"></div>
+                        <span class="summary-name">Jugo de Uva</span>
+                    </div>
+                    <span class="summary-value" id="summaryGrape">0.00 L</span>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-item">
+                        <div class="summary-dot gold"></div>
+                        <span class="summary-name">Concentrado</span>
+                    </div>
+                    <span class="summary-value" id="summaryConcentrate">0.00 L</span>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-item">
+                        <div class="summary-dot blue"></div>
+                        <span class="summary-name">Agua</span>
+                    </div>
+                    <span class="summary-value" id="summaryWater">0.00 L</span>
+                </div>
+                <div class="summary-row total">
+                    <div class="summary-item">
+                        <div class="summary-dot emerald"></div>
+                        <span class="summary-name"><strong>Total</strong></span>
+                    </div>
+                    <span class="summary-value" id="summaryTotal">0.00 L</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="action-btn secondary" onclick="copyResults()">
+                    <span>📋</span>
+                    Copiar
+                </button>
+                <button class="action-btn primary" onclick="saveToHistory()">
+                    <span>💾</span>
+                    Guardar
+                </button>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section class="history-section">
+            <div class="history-header">
+                <div class="history-title">
+                    <span>📜</span>
+                    Historial
+                    <span class="history-count" id="historyCount">0</span>
+                </div>
+                <div class="history-actions">
+                    <button class="history-btn" onclick="exportHistory()">
+                        <span>📤</span>
+                        Exportar
+                    </button>
+                    <button class="history-btn danger" onclick="clearHistory()">
+                        <span>🗑️</span>
+                        Limpiar
+                    </button>
+                </div>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="empty-history" id="emptyHistory">
+                    <div class="empty-history-icon">📭</div>
+                    <div>No hay registros guardados</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span>✅</span>
+        <span id="toastText">Acción completada</span>
+    </div>
+
+    <script>
+        // Local Storage Keys
+        const HISTORY_KEY = 'juiceCalc_history';
+
+        // Current calculation results
+        let currentResult = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHistory();
+            registerServiceWorker();
+        });
+
+        // Register Service Worker for offline functionality
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registrado'))
+                    .catch(err => console.log('Service Worker error:', err));
+            }
+        }
+
+        // Main calculation function
+        function calculate() {
+            // Get input values
+            const grapeVolume = parseFloat(document.getElementById('grapeVolume').value) || 0;
+            const grapeBrix = parseFloat(document.getElementById('grapeBrix').value) || 0;
+            const concentrateVolume = parseFloat(document.getElementById('concentrateVolume').value) || 0;
+            const concentrateBrix = parseFloat(document.getElementById('concentrateBrix').value) || 0;
+            const targetBrix = parseFloat(document.getElementById('targetBrix').value) || 0;
+
+            // Validation
+            if (grapeVolume <= 0 && concentrateVolume <= 0) {
+                showError('Ingrese al menos un volumen de jugo o concentrado');
+                return;
+            }
+
+            if (targetBrix <= 0) {
+                showError('Los grados Brix objetivo deben ser mayores a 0');
+                return;
+            }
+
+            if (targetBrix >= 100) {
+                showError('Los grados Brix objetivo deben ser menores a 100');
+                return;
+            }
+
+            hideError();
+
+            /*
+             * FÓRMULA DE BALANCE DE BRIX
+             * ===========================
+             * 
+             * Principio: La cantidad total de sólidos solubles (azúcares) se conserva
+             * 
+             * Ecuación de balance:
+             * (V_jugo × Brix_jugo) + (V_conc × Brix_conc) + (V_agua × 0) = V_total × Brix_objetivo
+             * 
+             * Donde:
+             * - V_agua = volumen de agua a agregar (incógnita)
+             * - V_total = V_jugo + V_conc + V_agua
+             * 
+             * Sustituyendo:
+             * V_jugo × Brix_jugo + V_conc × Brix_conc = (V_jugo + V_conc + V_agua) × Brix_objetivo
+             * 
+             * Despejando V_agua:
+             * V_agua = [(V_jugo × Brix_jugo) + (V_conc × Brix_conc) - (V_jugo + V_conc) × Brix_objetivo] / Brix_objetivo
+             * 
+             * Simplificando:
+             * V_agua = [V_jugo × (Brix_jugo - Brix_objetivo) + V_conc × (Brix_conc - Brix_objetivo)] / Brix_objetivo
+             */
+
+            // Calculate total Brix contribution
+            const brixContribution = (grapeVolume * grapeBrix) + (concentrateVolume * concentrateBrix);
+            
+            // Calculate current volume
+            const currentVolume = grapeVolume + concentrateVolume;
+            
+            // Calculate water volume needed
+            // V_agua = (Σ(Vi × Brixi) - V_actual × Brix_objetivo) / Brix_objetivo
+            const waterVolume = (brixContribution - (currentVolume * targetBrix)) / targetBrix;
+            
+            // Alternative formula representation
+            // V_agua = Σ[Vi × (Brixi - Brix_objetivo)] / Brix_objetivo
+            const waterVolumeAlt = (
+                grapeVolume * (grapeBrix - targetBrix) + 
+                concentrateVolume * (concentrateBrix - targetBrix)
+            ) / targetBrix;
+
+            // Calculate total volume
+            const totalVolume = currentVolume + Math.max(0, waterVolume);
+
+            // Check for warnings
+            const warningEl = document.getElementById('warningMessage');
+            const warningText = document.getElementById('warningText');
+            
+            if (waterVolume < 0) {
+                warningText.textContent = `El resultado es negativo (${waterVolume.toFixed(2)} L). Esto significa que la mezcla actual ya tiene menos Brix (${(brixContribution/currentVolume).toFixed(2)}°Bx) que el objetivo. No se puede alcanzar ${targetBrix}°Bx agregando solo agua.`;
+                warningEl.classList.add('visible');
+            } else {
+                warningEl.classList.remove('visible');
+            }
+
+            // Store current result
+            currentResult = {
+                timestamp: new Date().toISOString(),
+                inputs: {
+                    grapeVolume,
+                    grapeBrix,
+                    concentrateVolume,
+                    concentrateBrix,
+                    targetBrix
+                },
+                outputs: {
+                    waterVolume: Math.max(0, waterVolume),
+                    totalVolume,
+                    actualWaterCalculation: waterVolume
+                }
+            };
+
+            // Update UI
+            document.getElementById('waterResult').textContent = Math.max(0, waterVolume).toFixed(2);
+            document.getElementById('totalResult').textContent = totalVolume.toFixed(2);
+            
+            // Update summary
+            document.getElementById('summaryGrape').textContent = `${grapeVolume.toFixed(2)} L`;
+            document.getElementById('summaryConcentrate').textContent = `${concentrateVolume.toFixed(2)} L`;
+            document.getElementById('summaryWater').textContent = `${Math.max(0, waterVolume).toFixed(2)} L`;
+            document.getElementById('summaryTotal').textContent = `${totalVolume.toFixed(2)} L`;
+
+            // Update formula display
+            const formulaHtml = `<span class="highlight">Balance de Brix (conservación de sólidos solubles):</span>
+
+Σ(Vi × Brixi) = Vtotal × Brix_objetivo
+
+<span class="highlight">Fórmula despejada:</span>
+V_agua = [Σ(Vi × Brixi) - V_actual × Brix_obj] / Brix_obj
+
+<span class="highlight">Sustitución de valores:</span>
+V_agua = [(<span class="value">${grapeVolume}</span> × <span class="value">${grapeBrix}</span>) + (<span class="value">${concentrateVolume}</span> × <span class="value">${concentrateBrix}</span>) - (<span class="value">${grapeVolume}</span> + <span class="value">${concentrateVolume}</span>) × <span class="value">${targetBrix}</span>] / <span class="value">${targetBrix}</span>
+
+V_agua = [<span class="value">${brixContribution.toFixed(2)}</span> - <span class="value">${(currentVolume * targetBrix).toFixed(2)}</span>] / <span class="value">${targetBrix}</span>
+
+V_agua = <span class="result">${waterVolume.toFixed(4)} L</span>
+
+<span class="highlight">Volumen Total:</span>
+V_total = <span class="value">${grapeVolume}</span> + <span class="value">${concentrateVolume}</span> + <span class="value">${Math.max(0, waterVolume).toFixed(2)}</span>
+V_total = <span class="result">${totalVolume.toFixed(2)} L</span>
+
+<span class="highlight">Verificación:</span>
+Brix_final = (<span class="value">${brixContribution.toFixed(2)}</span>) / (<span class="value">${totalVolume.toFixed(2)}</span>)
+Brix_final = <span class="result">${(brixContribution / totalVolume).toFixed(2)}°Bx</span> ✓`;
+
+            document.getElementById('formulaContent').innerHTML = formulaHtml;
+
+            // Show results
+            document.getElementById('resultsSection').classList.add('visible');
+            
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Error handling
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').classList.add('visible');
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').classList.remove('visible');
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = message;
+            toast.classList.add('visible');
+            setTimeout(() => toast.classList.remove('visible'), 3000);
+        }
+
+        // Copy results to clipboard
+        function copyResults() {
+            if (!currentResult) return;
+
+            const { inputs, outputs } = currentResult;
+            const text = `FORMULACIÓN DE JUGO DE UVA
+========================
+Fecha: ${new Date().toLocaleString('es-CL')}
+
+INGREDIENTES:
+• Jugo de Uva: ${inputs.grapeVolume} L @ ${inputs.grapeBrix}°Bx
+• Concentrado: ${inputs.concentrateVolume} L @ ${inputs.concentrateBrix}°Bx
+• Brix Objetivo: ${inputs.targetBrix}°Bx
+
+RESULTADOS:
+• Agua a Agregar: ${outputs.waterVolume.toFixed(2)} L
+• Volumen Total: ${outputs.totalVolume.toFixed(2)} L
+
+FÓRMULA:
+V_agua = [Σ(Vi × Brixi) - V_actual × Brix_obj] / Brix_obj`;
+
+            navigator.clipboard.writeText(text)
+                .then(() => showToast('Resultados copiados'))
+                .catch(() => showToast('Error al copiar'));
+        }
+
+        // Save to history
+        function saveToHistory() {
+            if (!currentResult) return;
+
+            const history = getHistory();
+            history.unshift(currentResult);
+            
+            // Keep only last 50 records
+            if (history.length > 50) history.pop();
+            
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            loadHistory();
+            showToast('Registro guardado');
+        }
+
+        // Get history from localStorage
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        // Load and display history
+        function loadHistory() {
+            const history = getHistory();
+            const listEl = document.getElementById('historyList');
+            const countEl = document.getElementById('historyCount');
+            const emptyEl = document.getElementById('emptyHistory');
+
+            countEl.textContent = history.length;
+
+            if (history.length === 0) {
+                emptyEl.style.display = 'block';
+                return;
+            }
+
+            emptyEl.style.display = 'none';
+            
+            const items = history.map((item, index) => {
+                const date = new Date(item.timestamp);
+                return `
+                    <div class="history-item" onclick="loadFromHistory(${index})">
+                        <div class="history-info">
+                            <div class="history-date">${date.toLocaleString('es-CL')}</div>
+                            <div class="history-data">
+                                <span>🍇 ${item.inputs.grapeVolume}L</span>
+                                <span>🧪 ${item.inputs.concentrateVolume}L</span>
+                                <span>🎯 ${item.inputs.targetBrix}°Bx</span>
+                            </div>
+                        </div>
+                        <div class="history-result">
+                            <div class="history-water">💧 ${item.outputs.waterVolume.toFixed(2)} L</div>
+                            <div class="history-total">Total: ${item.outputs.totalVolume.toFixed(2)} L</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.innerHTML = items + emptyEl.outerHTML;
+        }
+
+        // Load values from history item
+        function loadFromHistory(index) {
+            const history = getHistory();
+            const item = history[index];
+            
+            if (!item) return;
+
+            document.getElementById('grapeVolume').value = item.inputs.grapeVolume;
+            document.getElementById('grapeBrix').value = item.inputs.grapeBrix;
+            document.getElementById('concentrateVolume').value = item.inputs.concentrateVolume;
+            document.getElementById('concentrateBrix').value = item.inputs.concentrateBrix;
+            document.getElementById('targetBrix').value = item.inputs.targetBrix;
+
+            calculate();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Valores cargados');
+        }
+
+        // Export history as CSV
+        function exportHistory() {
+            const history = getHistory();
+            
+            if (history.length === 0) {
+                showToast('No hay datos para exportar');
+                return;
+            }
+
+            const headers = [
+                'Fecha',
+                'Jugo_Volumen_L',
+                'Jugo_Brix',
+                'Concentrado_Volumen_L',
+                'Concentrado_Brix',
+                'Brix_Objetivo',
+                'Agua_L',
+                'Volumen_Total_L'
+            ];
+
+            const rows = history.map(item => {
+                const date = new Date(item.timestamp);
+                return [
+                    date.toLocaleString('es-CL').replace(',', ''),
+                    item.inputs.grapeVolume,
+                    item.inputs.grapeBrix,
+                    item.inputs.concentrateVolume,
+                    item.inputs.concentrateBrix,
+                    item.inputs.targetBrix,
+                    item.outputs.waterVolume.toFixed(4),
+                    item.outputs.totalVolume.toFixed(4)
+                ].join(',');
+            });
+
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `juicecalc_historial_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            
+            URL.revokeObjectURL(url);
+            showToast('Historial exportado');
+        }
+
+        // Clear history
+        function clearHistory() {
+            if (confirm('¿Eliminar todo el historial?')) {
+                localStorage.removeItem(HISTORY_KEY);
+                loadHistory();
+                showToast('Historial eliminado');
+            }
+        }
+    </script>
+</body>
+</html>
